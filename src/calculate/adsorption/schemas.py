@@ -6,6 +6,9 @@ class FirstOrderLinarModelRequest(BaseModel):
     b: float  
 
 
+class ElovichModelInput(BaseModel):
+    q_t: list[float]
+    t: list[int]
 
 
 
