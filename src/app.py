@@ -1,11 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-from auth.routes import auth_routes
+from modules.charts.routes import chart_routes
+#from modules.auth.routes import auth_routes
 
 app = FastAPI()
 
-app.include_router(auth_routes)
+#app.include_router(auth_routes)
+app.include_router(chart_routes)
 
 
 app.add_middleware(

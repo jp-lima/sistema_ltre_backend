@@ -1,0 +1,2 @@
+class InvalidChartDataError(ValueError):
+    pass
