@@ -2,12 +2,24 @@ from modules.charts.schemas import ChartConfig
 import pandas as pd
 import matplotlib.pyplot as plt
 from io import BytesIO
+from fastapi import UploadFile
+import io
+import csv
 
 class ChartService: 
     def __init__(self) -> None:
         pass
 
-    def generate_chart(self,chartConfig:ChartConfig): 
+    async def transform_csv_to_lists(self, file:UploadFile) -> tuple[list[str], list[str]]: 
+        texto = (await file.read()).decode("utf-8-sig")
+
+        linhas = [l for l in csv.reader(io.StringIO(texto), delimiter=",") if l]
+
+        col1, col2 = map(list, zip(*linhas))
+
+        return col1[1:], col2[1:]
+
+    def generate_chart(self,chartConfig:ChartConfig) -> bytes: 
 
         _gen_chart = plt.plot 
         chart_type = chartConfig.chart_type
@@ -38,11 +50,6 @@ class ChartService:
 
         return image_bytes
 
-# Salva o gráfico como imagem
-        output_path = "./modules/charts/grafico.png"
-        plt.savefig(output_path)
-        print(f"Gráfico salvo em: {output_path}")
-        print(chartConfig)
 
 
 

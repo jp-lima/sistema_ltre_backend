@@ -22,7 +22,7 @@ class ChartConfig(BaseModel):
     chart_title: str
     x_label: str
     y_label: str
-    y_input: list[float]
-    x_input: list[float]
+    y_input: list[str]
+    x_input: list[str]
 
 

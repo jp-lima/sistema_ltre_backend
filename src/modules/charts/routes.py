@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, Response, status
 from modules.charts.controller import ChartController
-from modules.charts.exceptions import InvalidChartDataError
+from modules.charts.exceptions import InvalidChartDataError, InvalidFileTypeError
 from modules.charts.schemas import ChartFormInput
 from modules.charts.services import ChartService
 
@@ -24,7 +24,7 @@ async def create_chart(
     y_label: Annotated[str, Form()],
     y_input: Annotated[str, Form()],
     x_input: Annotated[str, Form()],
-    file: Annotated[UploadFile, File(...)],
+    file: Annotated[UploadFile | None, File(...)] = None,
     controller: ChartController = Depends(get_controller),
 ):
     chart_input = ChartFormInput(
@@ -40,7 +40,7 @@ async def create_chart(
     )
 
     try:
-        image_bytes = controller.create_chart(chart_input=chart_input, file=file)
+        image_bytes = await controller.create_chart(chart_input=chart_input, file=file)
 
         return Response(
             content=image_bytes,
@@ -49,6 +49,12 @@ async def create_chart(
     except InvalidChartDataError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    except InvalidFileTypeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
 

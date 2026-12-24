@@ -1,11 +1,11 @@
 import json
 from fastapi import UploadFile
-from modules.charts.exceptions import InvalidChartDataError
+from modules.charts.exceptions import InvalidChartDataError, InvalidFileTypeError
 from modules.charts.schemas import ChartConfig, ChartFormInput
 from modules.charts.services import ChartService
 
 
-def _parse_float_list(raw: str, field_name: str) -> list[float]:
+def _parse_float_list(raw: str, field_name: str) -> list[str]:
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -18,14 +18,14 @@ def _parse_float_list(raw: str, field_name: str) -> list[float]:
     ):
         raise InvalidChartDataError(f"{field_name} deve conter apenas números")
 
-    return [float(v) for v in parsed]
+    return [str(v) for v in parsed]
 
 
 class ChartController:
     def __init__(self, service: ChartService) -> None:
         self.service = service
 
-    def create_chart(self, chart_input: ChartFormInput, file: UploadFile):
+    async def create_chart(self, chart_input: ChartFormInput, file: UploadFile | None):
         x_values = _parse_float_list(chart_input.x_input, "x_input")
         y_values = _parse_float_list(chart_input.y_input, "y_input")
 
@@ -43,6 +43,13 @@ class ChartController:
             x_input=x_values,
             y_input=y_values,
         )
+
+        if file != None:
+            print(file.content_type)
+            if file.content_type == "text/csv":
+                raise InvalidFileTypeError("Aceitamos apenas csv")
+
+            config.y_input, config.x_input = await self.service.transform_csv_to_lists(file)
 
         return  self.service.generate_chart(config)
 
